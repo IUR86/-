@@ -1,0 +1,20 @@
+services:
+  web-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: attendance_web_dev
+    environment:
+      - NODE_ENV=development
+      - NEXT_PUBLIC_API_URL=http://localhost:3000
+    ports:
+      - "3000:3000"
+    networks:
+      - attendance_network
+    volumes:
+      - ./web:/app/web
+      - /app/web/node_modules
+
+networks:
+  attendance_network:
+    driver: bridge

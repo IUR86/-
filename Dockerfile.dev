@@ -1,0 +1,23 @@
+FROM node:20.9-alpine
+
+RUN apk add --no-cache libc6-compat bash
+
+WORKDIR /app/web
+
+# 依存関係インストール
+RUN npm install
+
+# 初期設定ファイル
+RUN [ ! -f "next.config.js" ] && echo 'module.exports={experimental:{appDir:true},output:"standalone"}' > next.config.js || true
+RUN [ ! -f "tailwind.config.js" ] && echo 'module.exports={content:["./src/**/*.{js,ts,jsx,tsx}"],theme:{extend:{}},plugins:[]}' > tailwind.config.js || true
+RUN [ ! -f "postcss.config.js" ] && echo 'module.exports={plugins:{tailwindcss:{},autoprefixer:{}}}' > postcss.config.js || true
+
+# 最低限の app ディレクトリ作成
+RUN mkdir -p app && echo 'export default function Page(){return <h1>Hello Next.js</h1>}' > app/page.tsx
+
+# ソースコードは最後にコピー
+COPY . .
+
+EXPOSE 3000
+
+CMD ["npm", "run", "dev"]
